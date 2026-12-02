@@ -1,6 +1,6 @@
 # AutoSolver Typer
 
-Reads the problem from a CodeTantra page with Selenium, generates a solution through the Gemini API, and types it into the code editor with pynput. pynput sends keystrokes instead of pasting, which bypasses CodeTantra's copy/paste restriction. The editor's auto-indent is cleared and reapplied line by line, so the code doesn't end up double-indented.
+Reads the problem from a CodeTantra page with Selenium, generates a solution through the Gemini API, and types it into the code editor with pynput. If a Gemini model fails, it automatically tries the next available model in the configured priority order. pynput sends keystrokes instead of pasting, which bypasses CodeTantra's copy/paste restriction. The editor's auto-indent is cleared and reapplied line by line, so the code doesn't end up double-indented.
 
 ![](docs/images/terminal-output.png)
 
@@ -56,6 +56,12 @@ python solver_typer.py
 - **`python` not recognized**: try `py` instead, or reinstall Python with "Add python.exe to PATH" ticked.
 
 Run `python solver_typer.py --help` for all options.
+
+## Latest Commit
+
+```text
+Added fallback for models, If one fails it tries another model. Agents Priority order - gemini-3.8-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash, gemini-2.5-flash-lite
+```
 
 ## License
 
