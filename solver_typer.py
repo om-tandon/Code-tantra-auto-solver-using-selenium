@@ -10,8 +10,9 @@ How it works:
 
 Setup:
   pip install selenium pynput
-  Get a free API key in Google AI Studio (aistudio.google.com), then in PowerShell:
-    $env:GEMINI_API_KEY="your-key"
+  Get a free API key in Google AI Studio (aistudio.google.com), then set it as
+  an environment variable named GEMINI_API_KEY (see the README for Windows,
+  Linux, and macOS instructions).
 Run:
   python solver_typer.py
 """
@@ -34,8 +35,8 @@ STOP_KEY = keyboard.Key.end     # stop typing
 QUIT_KEY = keyboard.Key.f10
 
 MODELS = [
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite"
@@ -133,8 +134,10 @@ def solve(page):
 
     if not api_key:
         raise RuntimeError(
-            'GEMINI_API_KEY is not set. In PowerShell run: '
-            '$env:GEMINI_API_KEY="your-key"'
+            "GEMINI_API_KEY is not set. Set an environment variable named "
+            "GEMINI_API_KEY with your Google AI Studio API key, then restart "
+            "the terminal or application and run the program again. "
+            "See the README for Windows, Linux, and macOS instructions."
         )
 
     payload = {
@@ -399,8 +402,12 @@ def on_press(key):
 
 if __name__ == "__main__":
     if not os.environ.get("GEMINI_API_KEY"):
-        print("Set your Gemini API key first. In PowerShell:")
-        print('  $env:GEMINI_API_KEY="your-key"')
+        print("Gemini API key not found.")
+        print(
+            "Set the GEMINI_API_KEY environment variable with your Google AI "
+            "Studio API key, then restart the terminal or application."
+        )
+        print("See the README for Windows, Linux, and macOS instructions.")
         raise SystemExit(1)
 
     options = webdriver.ChromeOptions()
