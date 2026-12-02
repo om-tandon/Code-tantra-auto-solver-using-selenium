@@ -39,6 +39,85 @@ Close PowerShell and open it again. If you use the VS Code terminal, restart VS 
 python solver_typer.py
 ```
 
+
+## Install (Linux)
+
+**1. Download the project**
+
+Clone the repository or download the ZIP from GitHub, then open a terminal in the project folder.
+
+**2. Install Python dependencies**
+
+Make sure Python 3 and Google Chrome (or a compatible Chromium browser) are installed, then run:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+**3. Get a free API key**
+
+1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
+2. Open the **API keys** page and click **Create API key**.
+3. Copy the key.
+
+**4. Add the key to your shell**
+
+For Bash:
+
+```bash
+echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+For Zsh:
+
+```bash
+echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+**5. Run it**
+
+```bash
+python3 solver_typer.py
+```
+
+## Install (macOS)
+
+**1. Download the project**
+
+Clone the repository or download the ZIP from GitHub, then open Terminal in the project folder.
+
+**2. Install Python dependencies**
+
+Make sure Python 3 and Google Chrome are installed, then run:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+**3. Get a free API key**
+
+1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
+2. Open the **API keys** page and click **Create API key**.
+3. Copy the key.
+
+**4. Add the key to Zsh**
+
+macOS uses Zsh by default:
+
+```bash
+echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+**5. Run it**
+
+```bash
+python3 solver_typer.py
+```
+
+
 ## Use it
 
 1. Paste your CodeTantra link when asked (or press Enter), then log in in the Chrome window that opens.
