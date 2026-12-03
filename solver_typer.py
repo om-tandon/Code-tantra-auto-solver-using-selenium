@@ -10,9 +10,8 @@ How it works:
 
 Setup:
   pip install selenium pynput
-  Get a free API key in Google AI Studio (aistudio.google.com), then set it as
-  an environment variable named GEMINI_API_KEY (see the README for Windows,
-  Linux, and macOS instructions).
+  Get a free API key in Google AI Studio (aistudio.google.com), then in PowerShell:
+    $env:GEMINI_API_KEY="your-key" 
 Run:
   python solver_typer.py
 """
@@ -28,6 +27,7 @@ import urllib.error
 from pynput import keyboard
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import WebDriverException
 
 # ---------------- Settings ----------------
 START_KEY = keyboard.Key.home   # read the page, solve, type
@@ -35,8 +35,8 @@ STOP_KEY = keyboard.Key.end     # stop typing
 QUIT_KEY = keyboard.Key.f10
 
 MODELS = [
-    "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite"
@@ -134,10 +134,8 @@ def solve(page):
 
     if not api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY is not set. Set an environment variable named "
-            "GEMINI_API_KEY with your Google AI Studio API key, then restart "
-            "the terminal or application and run the program again. "
-            "See the README for Windows, Linux, and macOS instructions."
+            'GEMINI_API_KEY is not set. In PowerShell run: '
+            '$env:GEMINI_API_KEY="your-key"'
         )
 
     payload = {
@@ -402,17 +400,24 @@ def on_press(key):
 
 if __name__ == "__main__":
     if not os.environ.get("GEMINI_API_KEY"):
-        print("Gemini API key not found.")
-        print(
-            "Set the GEMINI_API_KEY environment variable with your Google AI "
-            "Studio API key, then restart the terminal or application."
-        )
-        print("See the README for Windows, Linux, and macOS instructions.")
+        print("Set your Gemini API key first. In PowerShell:")
+        print('  $env:GEMINI_API_KEY="your-key"')
         raise SystemExit(1)
 
     options = webdriver.ChromeOptions()
     options.add_argument(f"--user-data-dir={PROFILE_DIR}")  # keeps your logins between runs
-    driver = webdriver.Chrome(options=options)
+
+    try:
+        driver = webdriver.Chrome(options=options)
+    except WebDriverException as error:
+        print("\nCould not start Chrome.")
+        print("Selenium was unable to configure ChromeDriver automatically.")
+        print("Try updating Selenium: python -m pip install --upgrade selenium")
+        print("\nIf Windows Security reports an Application Control block,")
+        print("your Windows security policy is preventing Selenium Manager from running.")
+        print("This needs to be reviewed in Windows Security or by your device administrator.")
+        print(f"\nTechnical details: {error}")
+        raise SystemExit(1)
 
     '''url = input("Start URL (press Enter to skip): ").strip()
     if url:
