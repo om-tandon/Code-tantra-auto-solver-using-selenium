@@ -2,144 +2,97 @@
 
 Reads the problem from a CodeTantra page with Selenium, generates a solution through the Gemini API, and types it into the code editor with pynput. If a Gemini model fails, it automatically tries the next available model in the configured priority order. pynput sends keystrokes instead of pasting, which bypasses CodeTantra's copy/paste restriction. The editor's auto-indent is cleared and reapplied line by line, so the code doesn't end up double-indented.
 
-![](docs/images/terminal-output.png)
+![](docs/images/start-menu.png)
 
-## Requirements
+## Type pasted text
 
-Python 3.9 or newer, and Google Chrome.
+1. Paste the text at the terminal prompt.
+2. Type `END` on a line by itself, then press Enter.
+3. Click the target window.
+4. Press `Enter` to start typing.
+5. Press `Backspace` to stop typing.
 
-## Install (Windows)
+Press `F10` to quit the program.
 
-**1. Download the project**
+## Installation
 
-Click **Code → Download ZIP** on this page and extract it. Then right-click the extracted folder and choose **Open in Terminal**.
+You need Git, Google Chrome, and [Python 3.9 or newer](https://www.python.org/downloads/). Install Python first if it is not already installed.
 
-**2. Install the requirements**
+**1. Clone the repository and enter the project folder**
+
+Run these commands in your terminal:
+
+```bash
+git clone https://github.com/om-tandon/Code-tantra-auto-solver-using-selenium.git
+cd Code-tantra-auto-solver-using-selenium
+```
+
+**2. Upgrade pip**
+
+```bash
+python -m pip install --upgrade pip
+```
+
+If `python` is not recognized on macOS or Linux, replace `python` with `python3` in the commands below.
+
+**3. Install the project requirements**
+
+<details>
+<summary>Windows</summary>
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-**3. Get a free API key**
-1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
-2. Open the **API keys** page and click **Create API key**.
-3. Copy the key.
+</details>
 
-**4. Add the key to PowerShell**
+<details>
+<summary>macOS and Linux</summary>
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+</details>
+
+**4. Create a Gemini API key**
+
+1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
+2. Open **API keys**, select **Create API key**, and copy the key.
+3. Save it for the program. On Windows PowerShell, run:
 
 ```powershell
 setx GEMINI_API_KEY "paste-your-key-here"
 ```
 
-Close PowerShell and open it again. If you use the VS Code terminal, restart VS Code too.
+Close and reopen the terminal, return to the project folder, and start the program:
 
-**5. Run it**
-
-```powershell
+```bash
 python solver_typer.py
-```
-
-
-## Install (Linux)
-
-**1. Download the project**
-
-Clone the repository or download the ZIP from GitHub, then open a terminal in the project folder.
-
-**2. Install Python dependencies**
-
-Make sure Python 3 and Google Chrome (or a compatible Chromium browser) are installed, then run:
-
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-**3. Get a free API key**
-
-1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
-2. Open the **API keys** page and click **Create API key**.
-3. Copy the key.
-
-**4. Add the key to your shell**
-
-For Bash:
-
-```bash
-echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-For Zsh:
-
-```bash
-echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-**5. Run it**
-
-```bash
-python3 solver_typer.py
-```
-
-## Install (macOS)
-
-**1. Download the project**
-
-Clone the repository or download the ZIP from GitHub, then open Terminal in the project folder.
-
-**2. Install Python dependencies**
-
-Make sure Python 3 and Google Chrome are installed, then run:
-
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-**3. Get a free API key**
-
-1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with Google.
-2. Open the **API keys** page and click **Create API key**.
-3. Copy the key.
-
-**4. Add the key to Zsh**
-
-macOS uses Zsh by default:
-
-```bash
-echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-**5. Run it**
-
-```bash
-python3 solver_typer.py
 ```
 
 
 ## Use it
 
-1. Paste your CodeTantra link when asked (or press Enter), then log in in the Chrome window that opens.
-2. Open a problem and click on the page.
-3. Press `Home`. It reads the problem, prints the solution, and types it after 2 seconds. If it doesn't focus the editor itself, click the editor during that pause.
+1. Log in to CodeTantra and open a problem in Chrome.
+2. Press Right Ctrl. The program reads the page, asks Gemini for a solution, and types it after a short pause. Click the editor during that pause if needed.
 
-`Home` = solve and type · `End` = stop · `F10` = quit
+![](docs/images/solver-output.png)
 
 ## Troubleshooting
 
-- **"GEMINI_API_KEY isn't set"**: redo step 4 and open a new PowerShell window.
-- **Error 429**: you hit the free-tier limit. Wait a bit, or try another model: `python solver_typer.py --model gemini-3.6-flash`
-- **Nothing typed**: click inside the Chrome page, then press `Home` again.
-- **Missing or wrong characters**: slow it down: `python solver_typer.py --type-delay 0.005`
-- **`python` not recognized**: try `py` instead, or reinstall Python with "Add python.exe to PATH" ticked.
-
-Run `python solver_typer.py --help` for all options.
+- **"GEMINI_API_KEY is not set"**: set the key again in a new terminal, then restart the program.
+- **Gemini error 429**: the free-tier limit was reached. Wait before trying again.
+- **Nothing typed**: click the target window before pressing `Enter`. For a Gemini solution, make sure Chrome is active and press Right Ctrl again.
+- **Pasted text will not start**: paste the text, then put `END` on its own line before pressing `Enter` in the target window.
+- **Typing stopped**: check that Backspace was not pressed accidentally.
+- **Missing or wrong characters**: increase `TYPE_DELAY` near the top of `solver_typer.py`.
+- **`python` is not recognized**: reinstall Python and enable **Add Python to PATH**, or use `py` on Windows / `python3` on macOS or Linux.
 
 ## Latest Commit
 
 ```text
-Added fallback for models, If one fails it tries another model. Agents Priority order - gemini-3.8-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash, gemini-2.5-flash-lite
+Added Copy/Paste feature: paste text into the terminal, type END on its own line, then press Enter to type it. Backspace stops typing and Right Ctrl starts the CodeTantra solver.
 ```
 
 ## License

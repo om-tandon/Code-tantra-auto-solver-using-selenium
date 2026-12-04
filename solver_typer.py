@@ -5,9 +5,10 @@ Auto solver + typer (Selenium + Gemini + pynput).
 How it works:
   1. The script opens Chrome. Log in and open the coding problem yourself.
   2. Paste text into this terminal at the prompt, then type END on its own line.
-  3. Click the target and press Enter to type the pasted text; Backspace stops it.
-  4. Press Right Ctrl to read the web page, ask Gemini for a solution, and type it.
-  5. Press F10 to quit.
+  3. Click the target and press Enter to type the pasted text.
+  4. Press Backspace to stop typing.
+  5. Press Right Ctrl to read the web page, ask Gemini for a solution, and type it.
+  6. Press F10 to quit.
 
 Setup:
   pip install selenium pynput
@@ -86,6 +87,28 @@ paste_ready = threading.Event()
 paste_loading = threading.Event()
 driver = None
 pasted_text = ""
+
+
+# --------------------------------------------------------------- interface --
+
+def print_start_menu():
+    """Show the keyboard controls and the current paste-text status."""
+    width = 68
+
+    print("\n" + "═" * width)
+    print("                 CODE TANTRA AUTO SOLVER")
+    print("                 Selenium + Gemini helper")
+    print("═" * width)
+    print("\n  GET STARTED")
+    print("  1. Log in to Chrome and open the coding problem.")
+    print("  2. Click the text field.")
+    print("  3. Press Right Ctrl to start typing the solution.")
+    print("\n  KEYBOARD CONTROLS")
+    print("  Right Ctrl     Read the page, create a solution, and type it")
+    print("  Enter          Type the pasted text")
+    print("  Backspace      Stop typing immediately")
+    print("  F10            Close Chrome and exit")
+    print("\n" + "═" * width)
 
 
 # ---------------------------------------------------------------- reading --
@@ -309,9 +332,15 @@ def type_text(code):
 
 def read_pasted_text():
     """Read multiple terminal lines until END is entered on its own line."""
-    print("\nPaste your text below, then type END on its own line and press Enter.")
+    print("\n┌────────────────────────────────────────────────────────────┐")
+    print("│ PASTE TEXT                                                 │")
+    print("├────────────────────────────────────────────────────────────┤")
+    print("│ Paste your text below.                                     │")
+    print("│ Type END on its own line, then press Enter to finish.      │")
+    print("└────────────────────────────────────────────────────────────┘")
+    print()
     if pasted_text:
-        print("(Just type END to reuse the previous pasted text.)")
+        print("Previous text is ready. Type END now to use it again.\n")
     lines = []
     while True:
         try:
@@ -332,12 +361,14 @@ def load_pasted_text():
         if text:
             pasted_text = text
             paste_ready.set()
-            print(f"\nLoaded {len(pasted_text)} characters. Click the target, then press Enter.")
+            print(f"\nText ready: {len(pasted_text):,} characters")
+            print("Click the target, then press Enter to type it.")
         elif pasted_text:
             paste_ready.set()
-            print("\nReusing the previous pasted text. Click the target, then press Enter.")
+            print("\nPrevious text is ready to use again.")
+            print("Click the target, then press Enter to type it.")
         else:
-            print("\nNothing was pasted.")
+            print("\nNo text was added. Press Enter to open paste mode again.")
     finally:
         paste_loading.clear()
 
@@ -352,7 +383,7 @@ def focus_editor():
         for selector in selectors:
             found = driver.find_elements(By.CSS_SELECTOR, selector)
             if found:
-                driver.execute_script("arguments[0].focus();", found[0])
+                driver.execute_script("arguments[0].focus()", found[0])
                 return True
     except Exception:
         pass
@@ -362,7 +393,7 @@ def focus_editor():
 def browser_has_focus():
     try:
         driver.switch_to.default_content()
-        return bool(driver.execute_script("return document.hasFocus();"))
+        return bool(driver.execute_script("return document.hasFocus()"))
     except Exception:
         return False
 
@@ -486,9 +517,7 @@ if __name__ == "__main__":
     if url:
         driver.get(url if url.startswith("http") else "https://" + url)'''
 
-    print("Right Ctrl reads the current web page, asks Gemini, and types the solution.")
-    print("Paste text into the terminal, then type END; Enter types it and Backspace stops it.")
-    print("(F10 quits.)\n")
+    print_start_menu()
 
     listener = keyboard.Listener(on_press=on_press)
     listener.start()
