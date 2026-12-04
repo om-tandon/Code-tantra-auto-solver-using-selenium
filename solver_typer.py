@@ -4,9 +4,10 @@ Auto solver + typer (Selenium + Gemini + pynput).
 
 How it works:
   1. The script opens Chrome. Log in and open the coding problem yourself.
-  2. Press HOME: it reads the page text (iframes included), asks Gemini for a
-     solution, then types it into the code editor.
-  3. Press END to stop typing. Press F10 to quit.
+  2. Paste text into this terminal at the prompt, then type END on its own line.
+  3. Click the target and press Enter to type the pasted text; Backspace stops it.
+  4. Press Right Ctrl to read the web page, ask Gemini for a solution, and type it.
+  5. Press F10 to quit.
 
 Setup:
   pip install selenium pynput
@@ -30,8 +31,9 @@ from selenium.webdriver.common.by import By
 from selenium.common.exceptions import WebDriverException
 
 # ---------------- Settings ----------------
-START_KEY = keyboard.Key.home   # read the page, solve, type
-STOP_KEY = keyboard.Key.end     # stop typing
+START_KEY = keyboard.Key.enter  # type pasted text
+STOP_KEY = keyboard.Key.backspace
+SOLVE_KEY = keyboard.Key.ctrl_r # read the page, solve, type
 QUIT_KEY = keyboard.Key.f10
 
 MODELS = [
@@ -80,7 +82,10 @@ EDITOR_SELECTORS = [
 controller = keyboard.Controller()
 stop_flag = threading.Event()
 busy = threading.Event()
+paste_ready = threading.Event()
+paste_loading = threading.Event()
 driver = None
+pasted_text = ""
 
 
 # ---------------------------------------------------------------- reading --
@@ -267,8 +272,7 @@ def new_line():
 
 def indent(levels):
     """Same auto-indent handling as autotyper.py: clear auto-indent, then press Tab."""
-    controller.type(" ")                     # replaces the selected auto-indent
-    controller.tap(keyboard.Key.backspace)   # remove that space again
+    controller.tap(keyboard.Key.delete)       # delete the selected auto-indent
     for _ in range(levels):
         controller.tap(keyboard.Key.tab)
         pause()
@@ -303,6 +307,41 @@ def type_text(code):
     print("Done.")
 
 
+def read_pasted_text():
+    """Read multiple terminal lines until END is entered on its own line."""
+    print("\nPaste your text below, then type END on its own line and press Enter.")
+    if pasted_text:
+        print("(Just type END to reuse the previous pasted text.)")
+    lines = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        if line.strip() == "END":
+            break
+        lines.append(line)
+    return "\n".join(lines).rstrip().lstrip("\n")
+
+
+def load_pasted_text():
+    """Run terminal input in a thread so the key listener stays responsive."""
+    global pasted_text
+    try:
+        text = read_pasted_text()
+        if text:
+            pasted_text = text
+            paste_ready.set()
+            print(f"\nLoaded {len(pasted_text)} characters. Click the target, then press Enter.")
+        elif pasted_text:
+            paste_ready.set()
+            print("\nReusing the previous pasted text. Click the target, then press Enter.")
+        else:
+            print("\nNothing was pasted.")
+    finally:
+        paste_loading.clear()
+
+
 # -------------------------------------------------------------- the browser --
 
 def focus_editor():
@@ -330,7 +369,7 @@ def browser_has_focus():
 
 # ------------------------------------------------------------------- main --
 
-def run():
+def run_solver():
     try:
         print("\nReading the page...")
         page = read_page()
@@ -375,20 +414,49 @@ def run():
         busy.clear()
 
 
-def start():
-    if busy.is_set():
-        return  # already running (this also ignores the Home key we send ourselves)
+def run_pasted_text():
+    try:
+        print(f"Typing pasted text in {CLICK_DELAY} second(s).")
+        time.sleep(CLICK_DELAY)
+        if interrupted():
+            return
+        type_text(pasted_text)
+    finally:
+        paste_ready.clear()
+        busy.clear()
+        start_paste_mode()
+
+
+def start_pasted_text():
+    if busy.is_set() or paste_loading.is_set() or not paste_ready.is_set():
+        return
     busy.set()
     stop_flag.clear()
-    # Run in a thread so the key listener stays responsive
-    threading.Thread(target=run, daemon=True).start()
+    threading.Thread(target=run_pasted_text, daemon=True).start()
+
+
+def start_solver():
+    if busy.is_set():
+        return
+    busy.set()
+    stop_flag.clear()
+    threading.Thread(target=run_solver, daemon=True).start()
+
+
+def start_paste_mode():
+    if paste_loading.is_set() or busy.is_set():
+        return
+    paste_loading.set()
+    threading.Thread(target=load_pasted_text, daemon=True).start()
 
 
 def on_press(key):
     if key == START_KEY:
-        start()
+        start_pasted_text()
     elif key == STOP_KEY:
         stop_flag.set()
+    elif key == SOLVE_KEY:
+        start_solver()
     elif key == QUIT_KEY:
         print("\nBye.")
         try:
@@ -399,11 +467,6 @@ def on_press(key):
 
 
 if __name__ == "__main__":
-    if not os.environ.get("GEMINI_API_KEY"):
-        print("Set your Gemini API key first. In PowerShell:")
-        print('  $env:GEMINI_API_KEY="your-key"')
-        raise SystemExit(1)
-
     options = webdriver.ChromeOptions()
     options.add_argument(f"--user-data-dir={PROFILE_DIR}")  # keeps your logins between runs
 
@@ -423,11 +486,13 @@ if __name__ == "__main__":
     if url:
         driver.get(url if url.startswith("http") else "https://" + url)'''
 
-    print("Log in and open a problem in Chrome, then press HOME.")
-    print("(END stops typing, F10 quits.)\n")
+    print("Right Ctrl reads the current web page, asks Gemini, and types the solution.")
+    print("Paste text into the terminal, then type END; Enter types it and Backspace stops it.")
+    print("(F10 quits.)\n")
 
     listener = keyboard.Listener(on_press=on_press)
     listener.start()
+    start_paste_mode()
 
     try:
         while True:
